@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="Análise visual de gráficos com IA. Não executa operações.">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <title>Deriv Chart AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10131d;--panel:#191e2b;--panel2:#202737;--line:#30394b;--muted:#a6afc0;--text:#f4f6fb;--green:#08c795;--red:#f05a69;--amber:#ffc15a;--blue:#73a7ff}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -15%,#25334b 0%,var(--bg) 46%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+    .wrap{max-width:620px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{display:flex;align-items:center;gap:11px}.logo{height:42px;width:42px;border-radius:14px;background:linear-gradient(145deg,#10d6a3,#067fbd);display:grid;place-items:center;font-weight:900;color:#071b20;box-shadow:0 8px 25px #05c79533}.brand h1{font-size:18px;line-height:1.1;margin:0}.brand p{font-size:12px;color:var(--muted);margin:4px 0 0}.pill{border:1px solid #47536b;color:#c9d5e9;padding:7px 10px;border-radius:999px;font-size:11px;letter-spacing:.04em}
+    .intro{margin:8px 0 18px}.intro h2{font-size:24px;line-height:1.15;margin:0 0 7px;letter-spacing:-.5px}.intro p{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+    .card{background:linear-gradient(180deg,#1b2130,#171c28);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 12px 35px #00000018}.section-title{font-size:14px;font-weight:750;margin:0 0 13px;display:flex;align-items:center;gap:8px}.step{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:8px;background:#263448;color:#9dc4ff;font-size:12px}
+    .upload{display:block;border:1.5px dashed #53617a;border-radius:16px;background:#151b27;padding:20px 14px;text-align:center;cursor:pointer;transition:.2s}.upload:active{transform:scale(.99)}.upload strong{display:block;font-size:14px;margin:8px 0 4px}.upload span{color:var(--muted);font-size:12px;line-height:1.4}.upload input{display:none}.upload-ico{margin:auto;width:43px;height:43px;border-radius:14px;background:#27364a;display:grid;place-items:center;font-size:22px;color:#9ac3ff}.preview{display:none;width:100%;max-height:280px;object-fit:contain;border-radius:14px;background:#0b0e15;margin-top:12px;border:1px solid var(--line)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field.full{grid-column:1/-1}label{font-size:12px;color:#c4ccda;font-weight:650}input,select,textarea{font:inherit;color:var(--text);background:#111722;border:1px solid #394459;border-radius:12px;padding:12px;width:100%;outline:none;min-width:0}input:focus,select:focus,textarea:focus{border-color:#6c9ee9;box-shadow:0 0 0 3px #6c9ee91c}textarea{min-height:78px;resize:vertical}input::placeholder,textarea::placeholder{color:#778398}
+    .token-note{font-size:11px;color:var(--muted);line-height:1.4;margin:8px 2px 0}.token-note a{color:#9cc2ff;text-decoration:none}
+    .primary{width:100%;border:0;border-radius:15px;padding:15px 18px;margin-top:15px;background:linear-gradient(90deg,#08c795,#00a98e);color:#06241f;font-weight:850;font-size:16px;box-shadow:0 10px 25px #08c7952a;cursor:pointer}.primary:disabled{opacity:.55;cursor:not-allowed}.subtle{width:100%;background:transparent;border:1px solid var(--line);color:#cad3e2;padding:12px;border-radius:13px;font-weight:650;margin-top:10px;cursor:pointer}
+    .loader{display:none;align-items:center;gap:10px;color:#b7c5da;font-size:13px;margin-top:13px}.spinner{width:17px;height:17px;border:2px solid #53617a;border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .result{display:none}.result-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.result h3{font-size:14px;margin:0}.signal{font-size:20px;font-weight:900;letter-spacing:.03em;padding:11px 15px;border-radius:13px;display:inline-block;margin:13px 0}.signal.rise{background:#08c79520;color:#42e2b5;border:1px solid #08c79565}.signal.fall{background:#f05a6920;color:#ff8792;border:1px solid #f05a6965}.signal.wait{background:#ffc15a20;color:#ffd184;border:1px solid #ffc15a65}.result-body{font-size:14px;line-height:1.65;color:#e3e8f1;white-space:pre-wrap;overflow-wrap:anywhere}.timestamp{font-size:11px;color:var(--muted)}.disclaimer{border:1px solid #68532e;background:#2a2419;border-radius:14px;padding:12px 13px;color:#e7d5ad;font-size:12px;line-height:1.5;margin-top:13px}.error{display:none;background:#341e27;border:1px solid #79404c;color:#ffb7c0;padding:12px;border-radius:12px;font-size:13px;margin-top:12px}.footer{color:#8792a5;font-size:11px;line-height:1.5;text-align:center;margin:20px 6px 0}.history-item{border-top:1px solid var(--line);padding:11px 0;font-size:12px;color:#c4cddd;display:flex;justify-content:space-between;gap:10px}.history-item:first-child{border-top:0}.history-item b{font-size:12px}.history-item small{color:var(--muted)}
+    @media(max-width:370px){.wrap{padding-left:12px;padding-right:12px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.intro h2{font-size:22px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand"><div class="logo">D</div><div><h1>Deriv Chart AI</h1><p>Leitura visual de gráficos</p></div></div>
+      <div class="pill">ANÁLISE · NÃO OPERA</div>
+    </header>
+    <section class="intro">
+      <h2>Entenda o próximo movimento.</h2>
+      <p>Envie uma captura do gráfico e receba uma leitura técnica com cenário de alta, baixa ou espera.</p>
+    </section>
+
+    <section class="card">
+      <h3 class="section-title"><span class="step">1</span> Envie o gráfico</h3>
+      <label class="upload" for="chartFile">
+        <div class="upload-ico">＋</div>
+        <strong>Selecionar captura de tela</strong>
+        <span>Use uma imagem nítida que mostre candles, preço e período.<br>JPG, PNG ou WebP · até 8 MB</span>
+        <input id="chartFile" type="file" accept="image/png,image/jpeg,image/webp" capture="environment">
+      </label>
+      <img id="preview" class="preview" alt="Prévia do gráfico selecionado">
+      <button id="removeImage" class="subtle" type="button" style="display:none">Remover imagem</button>
+    </section>
+
+    <section class="card">
+      <h3 class="section-title"><span class="step">2</span> Configure a análise</h3>
+      <div class="grid">
+        <div class="field full"><label for="market">Ativo / mercado</label><input id="market" value="Volatility 100 Index" maxlength="80"></div>
+        <div class="field"><label for="candle">Tempo do candle</label><select id="candle"><option>1 minuto</option><option>5 minutos</option><option>15 minutos</option><option>1 hora</option><option>Não sei</option></select></div>
+        <div class="field"><label for="duration">Duração da operação</label><select id="duration"><option>5 minutos</option><option>1 minuto</option><option>2 minutos</option><option>10 minutos</option><option>5 ticks</option><option>10 ticks</option></select></div>
+        <div class="field"><label for="price">Preço atual (opcional)</label><input id="price" inputmode="decimal" placeholder="Ex.: 473,49" maxlength="30"></div>
+        <div class="field"><label for="style">Tipo de análise</label><select id="style"><option value="conservadora">Conservadora</option><option value="detalhada">Detalhada</option></select></div>
+        <div class="field full"><label for="notes">Observações (opcional)</label><textarea id="notes" placeholder="Ex.: RSI 62, MACD cruzando para cima, notícia... Não invente dados que não estiverem visíveis."></textarea></div>
+      </div>
+      <p class="token-note">A primeira configuração exige a senha privada do seu app, fornecida por quem hospedar o servidor. Ela não é a senha da Deriv nem a chave da OpenAI.</p>
+      <div class="field" style="margin-top:12px"><label for="appToken">Senha privada do app</label><input id="appToken" type="password" placeholder="Cole a senha do servidor" autocomplete="off"></div>
+      <button id="analyzeBtn" class="primary" type="button">Analisar gráfico</button>
+      <div id="loading" class="loader"><span class="spinner"></span><span id="loadingText">Analisando candles e regiões de preço…</span></div>
+      <div id="error" class="error" role="alert"></div>
+    </section>
+
+    <section id="result" class="card result" aria-live="polite">
+      <div class="result-head"><h3>Resultado da análise</h3><span id="time" class="timestamp"></span></div>
+      <div id="signal" class="signal wait">AGUARDAR</div>
+      <div id="resultBody" class="result-body"></div>
+      <div class="disclaimer"><b>Atenção:</b> é uma análise probabilística de uma imagem estática, não uma previsão. O preço pode mudar antes da entrada. O app não acessa sua conta Deriv e não compra nem vende contratos.</div>
+    </section>
+
+    <section id="historyCard" class="card" style="display:none">
+      <h3 class="section-title">Análises recentes <span style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:500">salvas neste aparelho</span></h3>
+      <div id="history"></div>
+      <button id="clearHistory" class="subtle" type="button">Apagar histórico</button>
+    </section>
+    <p class="footer">Ferramenta independente, não afiliada à Deriv. Use primeiro em conta demo. Nenhum sinal garante resultado ou lucro.</p>
+  </main>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
